@@ -1,0 +1,59 @@
+KIET 
+tion 
+g UNIVERSITY 
+FITMATE Als 
+deas 10 Dplemer” 
+Q_C& SMARTBRIDGE 
+h 
+SteP 
+Let's Bridge the Gap 
+EmposHing iinde Enblligskils] 
+Al-Powered Adaptive Fitness & Wellness Companion 
+S teP by 
+Requirement Analysis (Part 2) 
+/ 
+System Requirements 
+Technical Requirements & System Flow 
+How does it work? 
+Metric 5C 
+U 
+Set Goal & 
+Technical Requirements 
+Register /Login > 
+Daily Context 
+What technology is needed to build the system? 
+‘ 
+G 
+Web / Mobile application (responsive Ul) 
+Al Generates 
+ab 
+Al/ML model for personalized recommendations 
+Recommendation 
+Database for user data and activity logs 
+¢ 
+CODE 
+TRAIN 
+IMPROVE 
+Integration with external APls 
+(e.g. nutrition, exercises) 
+Track 
+Performs 
+User Reviews 
+Secure authentication and data encryption 
+Progress 
+WQerUt 
+/ Modifies 
+Scalable cloud infrastructure 
+(e.g., AWS / GCP) 
+Support for real-time processing 
+6t From Requirements to a Smarter Fitness Future. ’ 
+Sl -2 
+N 
+2833¢28¢% 
+Compatible with multiple devices and browsers 
+" 
+Plan the Tech 
+| 
+||I Build the Solution 
+| 
+:‘% Empower Healthier Students 

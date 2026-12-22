@@ -1,0 +1,65 @@
+| KIET 
+2 
+H 
+e 
+& 
+FITMATE Als 
+Al-Powered Adaptive Fitness & Wellness Companion 
+uuuuuuuuuuuuuuuuuuuuuuuu 
+(Under Section 3 of the UGC Act, 1956) 
+Empowering Minds. Enabling Skills. 
+Requirement Analysis (Part 1) 
+System Requirements 
+From User Needs to a Working Solution 
+Functional Requirements 
+What should the system DO? 
+Core features to solve the user's problem. 
+FRO1 
+ Create user profile 
+FRO2 
+ Capture daily fitness context 
+FRO3 
+ Generate personalized workout 
+FRO4 
+ Modify / recommend alternatives 
+FRO5 
+Provide Al fitness assistance 
+&8 IEDe 
+ggXEﬂsSTI’EE?’g 
+FRO6 
+ Provide nutrition suggestions 
+BIG RESULTS 
+.ll 
+FRO7 
+ Track completed workouts 
+@ 
+FRO8 
+ Display progress / history 
+‘ﬂ Understand Needs 
+l 
+.ll Define Requirements 
+| 
+Operational Requirements 
+How should the system perform in real use? 
+Quality attributes for a better user experience. 
+a ORO1 
+ Easy to use and student-friendly 
+’ ORO2 
+Fast response time 
+(© oro3 Aviable 24x7 
+Eﬁ 
+OR0O4 
+ Works on web and mobile 
+;g ORO5 
+ Supports multiple users 
+° ORO7 
+ Ensures data privacy and security 
+o ORO8 
+ Easy to maintain and update 
+4‘&.. Build a Healthier Tomorrow 
+13 
+Build for 
+Real Students. 
+Real Life. 
+Real Impact. 
+a 

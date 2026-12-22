@@ -1,0 +1,104 @@
+=== 
+ts 
+= K“I/%I 
+FITMATE Als 
+Fro"‘ 
+Requireme” 
+< (X SMARTBRIDGE 
+o 
+X 
+ons 
+¥ 
+< 
+o 
+Al-Powered Adaptive Fitness & Wellness Companion 
+l So[utl 
+Let's Bridge the Gap 
+Empowering Minds. Enabling Skills. e 
+Interpretation & Modeling 
+Turning Requirements into a System Model 
+4 
+How does FitMate translate requirements into a working system? 
+Mode 
+esid" 
+o 
+Dguild 
+User Model 
+Application Model 
+Data Model 
+I mProVe 
+Representing the end user and 
+How the system components 
+Key data entities and their relationships. 
+/ their key attributes. 
+work together. 
+® 1 
+® 
+[T 
+03 
+USER 
+USER 
+A 
+\ \\ﬂ 
+an 
+aa@n 
+! 
+- 
+Profile 
+S 
+e 
+Gl  FITMATE APPLICATION 
+- 
+v7 
+v 9 
+' 
+4 
+SMALL 
+- @ Goals 
+/ 
+STEPS 
+. 
+eb RECOMMENDATION LOGIC 
+BIG 
+y 4 
+. 
+| 
+v 
+— a Daily Context 
+RESULTS 
+/ 
+- 
+| 
+I 
+I 
+# Al SERVICE 
+©] 
+: 
+| e orkous 
+Profil 
+Fitness 
+Daily 
+] 
+T 
+rofile 
+H 
+e 
+= DATABASE 
+. l I 
+Progress 
+Key Message 
+4 
+a Evidence 
+Models help us translate user requirements into an understandable representation 
+| 
+User Model » Application Model « Data Model 
+of the proposed system. 
+(System / Process Models) 
+‘ 
+Understand 
+| o 
+Model 
+l 
+.ll Build 
+' 
+:a% Create a Healthier Tomorrow

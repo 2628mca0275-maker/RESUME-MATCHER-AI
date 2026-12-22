@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=400" />
+  <title>Resume Matcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Top Navbar (mirrors website Navbar.jsx) ── -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+      </div>
+      <span class="brand-name">Resume Matcher</span>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-icon-text" id="btnHowTo" title="Open setup guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 3.9"/>
+          <line x1="12" y1="17.2" x2="12.01" y2="17.2"/>
+        </svg>
+        <span>Guide</span>
+      </button>
+
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Underline Tabs (mirrors website analyze.jsx) ── -->
+  <nav class="tabs" id="tabBar" role="tablist" aria-label="Extension views">
+    <button type="button" role="tab" aria-selected="true" class="tab active" data-tab="analyze" id="tabAnalyze">
+      Analyze
+    </button>
+    <button type="button" role="tab" aria-selected="false" class="tab" data-tab="resume" id="tabResume">
+      <span>Resume</span>
+      <span class="tab-dot" id="resumeTabDot" hidden title="Resume saved"></span>
+    </button>
+    <button type="button" role="tab" aria-selected="false" class="tab" data-tab="settings" id="tabSettings">
+      Settings
+    </button>
+    <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+  </nav>
+
+  <!-- ── Main Canvas ── -->
+  <main class="main">
+
+    <!-- ══ ANALYZE PANEL ══ -->
+    <section class="tab-content active" id="panelAnalyze" role="tabpanel" aria-labelledby="tabAnalyze">
+
+      <!-- Job Detection Card -->
+      <div class="job-card" id="jobBanner">
+        <div class="job-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            <line x1="2" y1="13" x2="22" y2="13"/>
+          </svg>
+        </div>
+        <div class="job-meta">
+          <div class="job-title" id="jobTitle">Checking current tab…</div>
+          <div class="job-sub" id="jobSub">Open any LinkedIn job posting to scan</div>
+        </div>
+        <button type="button" class="btn-refresh" id="btnRefreshJob" title="Re-scan LinkedIn page" aria-label="Re-scan LinkedIn page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Primary Analyze Action -->
+      <div class="action-block" id="analyzeActionBlock">
+        <button type="button" class="btn-primary" id="btnAnalyze" disabled>
+          <span id="btnLabel">Analyze This Job</span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+        <div class="meta-row">
+          <span class="engine-spec">
+            <span class="engine-dot" aria-hidden="true"></span>
+            <span>GPT-OSS 120B</span>
+            <span class="meta-sep">/</span>
+            <span class="engine-mode">Full Audit</span>
+          </span>
+
+          <button type="button" class="resume-quick-pill" id="resumeQuickPill">
+            No resume
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State (mirrors website MultiStepLoader) -->
+      <div class="loader-card" id="loader" hidden role="status" aria-live="polite">
+        <div class="loader-head">
+          <div class="loader-head-left">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="loader-title">Running Full Audit</span>
+          </div>
+          <span class="loader-time" id="loaderTime">0.0s</span>
+        </div>
+        <div class="loader-step" id="loaderStep">Extracting role requirements and resume signals…</div>
+        <div class="loader-bar-track">
+          <div class="loader-bar-fill" id="loaderBarFill"></div>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="alert alert-error" id="errorBox" hidden role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9.5"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="errorBoxText"></span>
+      </div>
+
+      <!-- ── Results View ── -->
+      <div class="results" id="results" hidden>
+
+        <!-- Segmented Dial Hero (mirrors website SegmentedDial) -->
+        <div class="score-hero">
+          <div class="dial-wrap" aria-label="Overall match score">
+            <svg class="dial-svg" id="dialSvg" viewBox="0 0 148 148"></svg>
+            <div class="dial-center">
+              <div class="dial-num" id="scoreNum">0%</div>
+              <div class="dial-caption" id="scoreVerdict">Match</div>
+            </div>
+          </div>
+
+          <div class="score-summary">
+            <span class="verdict-pill" id="verdictPill">Evaluating</span>
+            <div class="score-sub" id="scoreProb">Selection probability: —</div>
+            <div class="score-engine">GPT-OSS 120B · Full Audit</div>
+          </div>
+        </div>
+
+        <!-- Unified 3-column Hairline KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <span class="kpi-label">Matched</span>
+            <span class="kpi-val kpi-val-blue" id="statMatchedVal">0</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Missing</span>
+            <span class="kpi-val kpi-val-ink" id="statMissingVal">0</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Bonus</span>
+            <span class="kpi-val kpi-val-muted" id="statExtraVal">0</span>
+          </div>
+        </div>
+
+        <!-- Missing Priority Gaps -->
+        <div class="section" id="sectionMissing">
+          <div class="section-head">
+            <span class="section-title">Missing Gaps</span>
+            <span class="section-hint">Click to copy</span>
+          </div>
+          <div class="chips" id="chipsMissing"></div>
+        </div>
+
+        <!-- Matched Skills -->
+        <div class="section" id="sectionMatched">
+          <div class="section-head">
+            <span class="section-title">Matched Skills</span>
+            <span class="section-count" id="matchedCountLabel"></span>
+          </div>
+          <div class="chips" id="chipsMatched"></div>
+        </div>
+
+        <!-- Bonus Skills -->
+        <div class="section" id="sectionExtra" hidden>
+          <div class="section-head">
+            <span class="section-title">Bonus Skills</span>
+            <span class="section-count" id="extraCountLabel"></span>
+          </div>
+          <div class="chips" id="chipsExtra"></div>
+        </div>
+
+        <!-- Top Recommendations -->
+        <div class="section" id="sectionRec">
+          <div class="section-head">
+            <span class="section-title">Top Recommendations</span>
+          </div>
+          <ol class="rec-list" id="recList"></ol>
+        </div>
+
+        <!-- Report Actions -->
+        <div class="result-actions">
+          <button type="button" class="btn-outline" id="btnReanalyze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+            <span>Re-analyze</span>
+          </button>
+          <button type="button" class="btn-outline" id="btnCopySummary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Copy</span>
+          </button>
+          <button type="button" class="btn-ink" id="btnOpenWeb" title="Open full web analyzer">
+            <span>Full App</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"/>
+              <polyline points="7 7 17 7 17 17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiet Empty Hint before analysis -->
+      <div class="empty-hint" id="emptyHint">
+        <div class="empty-row">
+          <span class="empty-num">01</span>
+          <span>Save your PDF resume once in the <strong>Resume</strong> tab.</span>
+        </div>
+        <div class="empty-row">
+          <span class="empty-num">02</span>
+          <span>Open any job on <strong>linkedin.com/jobs</strong>.</span>
+        </div>
+        <div class="empty-row">
+          <span class="empty-num">03</span>
+          <span>Run a <strong>Full Audit</strong> for gaps &amp; tailored advice.</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ RESUME PANEL ══ -->
+    <section class="tab-content" id="panelResume" role="tabpanel" aria-labelledby="tabResume">
+
+      <div class="resume-card" id="resumeStatus">
+        <div class="resume-card-icon" id="resumeStatusIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div class="resume-card-body">
+          <div class="resume-card-title" id="resumeStatusTitle">No resume saved</div>
+          <div class="resume-card-sub" id="resumeStatusText">Upload a PDF resume once to reuse on every LinkedIn job.</div>
+        </div>
+      </div>
+
+      <button type="button" class="drop-zone" id="dropZone">
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </span>
+        <span class="drop-title">Upload PDF Resume</span>
+        <span class="drop-hint">Click or drag &amp; drop · Max 10 MB</span>
+      </button>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden />
+
+      <div class="upload-progress" id="uploadProgress" hidden>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">Extracting text via backend…</div>
+      </div>
+
+      <div class="alert alert-success" id="uploadSuccess" hidden role="status"></div>
+      <div class="alert alert-error" id="uploadError" hidden role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9.5"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="uploadErrorText"></span>
+      </div>
+
+      <div class="resume-footer">
+        <p class="privacy-note">Stored locally in Chrome storage. Sent only to your configured API during analysis.</p>
+        <button type="button" class="btn-danger-ghost" id="btnClearResume" hidden>
+          Remove Resume
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ══ SETTINGS PANEL ══ -->
+    <section class="tab-content" id="panelSettings" role="tabpanel" aria-labelledby="tabSettings">
+
+      <!-- Locked Engine Spec Card -->
+      <div class="spec-card">
+        <div class="spec-header">
+          <span class="spec-heading">Active Engine</span>
+          <span class="spec-locked">Locked</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Model</span>
+          <span class="spec-val">
+            <span class="engine-dot" aria-hidden="true"></span>
+            GPT-OSS 120B
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Mode</span>
+          <span class="spec-val spec-val-blue">Full Audit</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Model ID</span>
+          <span class="spec-mono">openai/gpt-oss-120b</span>
+        </div>
+      </div>
+
+      <!-- Backend URL -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="inputApiUrl" class="field-label">Backend API URL</label>
+          <div class="preset-pills">
+            <button type="button" class="preset-pill" id="btnPresetCloud">Cloud</button>
+            <button type="button" class="preset-pill" id="btnPresetLocal">Local :8001</button>
+          </div>
+        </div>
+        <div class="input-action-row">
+          <input type="url" id="inputApiUrl" class="text-input" placeholder="http://localhost:8001" spellcheck="false" />
+          <button type="button" class="btn-outline btn-test" id="btnTestApi">Test</button>
+        </div>
+        <div class="field-hint" id="apiTestStatus">Choose your running FastAPI backend server.</div>
+      </div>
+
+      <!-- Web App URL (for Open Full App link) -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="inputWebUrl" class="field-label">Web Analyzer URL</label>
+          <div class="preset-pills">
+            <button type="button" class="preset-pill" id="btnWebLocal">Local :3000</button>
+          </div>
+        </div>
+        <input type="url" id="inputWebUrl" class="text-input" placeholder="https://career-mentor-ai.vercel.app" spellcheck="false" />
+        <div class="field-hint">Used by the "Full App" button for PDF exports &amp; learning roadmaps.</div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnSaveSettings">
+        <span>Save Settings</span>
+      </button>
+
+      <div class="alert alert-success" id="settingsSaved" hidden role="status">
+        Settings saved.
+      </div>
+
+      <div class="settings-foot">
+        <span>Resume Matcher Extension</span>
+        <span class="spec-mono">v2.0.0</span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ── Onboarding Guide Modal ── -->
+  <div class="onboarding-overlay" id="onboardingOverlay" hidden>
+    <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+      <div class="ob-top">
+        <span class="ob-step-label" id="obStepLabel">01 / 04</span>
+        <button type="button" class="ob-close" id="obClose" aria-label="Close guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ob-icon" id="obIcon" aria-hidden="true"></div>
+      <h2 class="ob-title" id="obTitle">Upload Your Resume</h2>
+      <p class="ob-desc" id="obDesc"></p>
+
+      <div class="ob-progress" id="obDots" aria-hidden="true">
+        <span class="ob-bar active"></span>
+        <span class="ob-bar"></span>
+        <span class="ob-bar"></span>
+        <span class="ob-bar"></span>
+      </div>
+
+      <div class="ob-actions">
+        <button type="button" class="btn-outline" id="obSkip">Skip</button>
+        <button type="button" class="btn-ink" id="obNext">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-slot" id="toastSlot" aria-live="polite"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
